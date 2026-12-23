@@ -1,0 +1,20 @@
+<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MONEY-TIME — Часовой бутик</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<svg style="position:absolute;width:0;height:0"><defs>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 5 6-1 12 6 18-1 27 5 21 12Z"/></symbol>
+<symbol id="plane" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 11Q0 10 3 9L21 2Q23 1 22 5L19 20Q18.6 22 16 20L10 15Q9 14 11 12L18 6 8 13Q7 14 5 13Z"/></symbol>
+</defs></svg>
+<header><a class="brand" href="#">MONEY-TIME</a><nav><a href="#collection">Коллекция</a><button onclick="info(0)">О бутике</button><button onclick="info(1)">Как заказать</button></nav>
+<div class="actions"><button aria-label="Избранное" id="favorites"><svg><use href="#heart"/></svg></button><a class="telegram" href="https://t.me/olezha_banhammer" target="_blank"><svg><use href="#plane"/></svg>Telegram</a><button id="menu" aria-label="Меню" onclick="document.querySelector('nav').classList.toggle('show')">☰</button></div></header>
+<main><section class="hero">
+<img src="water.webp" alt="MONEY-TIME Obsidian на поверхности воды" id="water">
+<div class="intro"><div class="over">Часовой бутик</div>
+<h1>Время<br><i>в деталях</i></h1>
+<a class="cta" href="#collection">Смотреть коллекцию</a></div>
+<div class="base"><div class="time"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15"/><path id="hour" d="M16 16V8"/><path id="minute" d="M16 16V4"/><path id="second" d="M16 18V3" stroke="#bae0ff" stroke-width=".7"/></svg><span>Москва</span><time></time></div>
+<div class="scale" aria-hidden="true"><div></div></div><button class="featured" hidden> <span class="plus">＋</span></button></div>
+</section>
+<section id="collection"><div class="row"><h2>Коллекция</h2><div class="filters"><button class="active">Все</button><button>Спортивные</button><button>Классические</button></div></div><div id="grid">Загрузка коллекции…</div></section><section class="service"><img src="mechanism.webp" alt=""><div class="consult"><div class="over">Персональный подбор</div><h2>Подберём часы<br><i>для вас</i></h2><div id="consultLink"></div></div></section></main>
+<footer><a class="brand" href="#">MONEY-TIME</a><a id="manage" hidden href="/admin">Управление каталогом</a><a href="https://t.me/olezha_banhammer" target="_blank">@olezha_banhammer</a></footer>
+<dialog><button class="close" aria-label="Закрыть" onclick="modal.close()">×</button><div id="inside"></div></dialog>
+<script src="app.js"></script></body></html>

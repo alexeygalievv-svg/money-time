@@ -1,0 +1,19 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Каталог · MONEY-TIME</title><link rel="stylesheet" href="/admin.css"></head>
+<body><header><a href="/" class="brand">MONEY-TIME</a><a href="/" class="pill">На витрину</a></header>
+<main><div class="top"><h1>Каталог</h1><button id="add" class="white" disabled>＋ Добавить часы</button></div>
+<div class="tools"><input type="search" placeholder="Поиск по названию" aria-label="Поиск по названию" id="search"><span id="count"></span></div>
+<p role="status" id="notice">Загрузка…</p><div id="list"></div></main>
+<dialog id="editor"><form id="form"><div class="top"><h2 id="heading"></h2><button type="button" class="icon" aria-label="Закрыть" id="closeEdit">×</button></div>
+<fieldset id="fields"><div class="columns"><div>
+<label>Название модели<input name="model" maxlength="70" required placeholder="Obsidian"></label>
+<div class="pair"><label>Категория<select name="category"><option value="1">Спортивные</option><option value="2">Классические</option></select></label>
+<label>Цена с валютой<input name="price" placeholder="По запросу" maxlength="45"></label></div>
+<label>Краткая подпись<input name="color" maxlength="120" placeholder="Чёрный циферблат"></label>
+<label>Описание<textarea name="description" rows="5" maxlength="1800"></textarea></label>
+<label class="check"><input type="checkbox" name="visible">Показывать на витрине</label>
+<label class="check"><input type="checkbox" name="featured">На главном баннере</label></div>
+<div><div class="top"><span>Фотографии</span><small id="photoCount"></small></div>
+<p class="hint">Первое фото станет обложкой. Нажмите на другой снимок, чтобы сделать его первым.</p>
+<div id="photos"></div><label class="upload">＋ Добавить фото<input type="file" id="upload" multiple accept="image/jpeg,image/png,image/webp,image/avif"></label><small>JPG, PNG, WebP или AVIF до 20 МБ</small></div></div>
+<div id="problem" role="alert"></div><div class="bottom"><button type="button" id="remove">Удалить модель</button><button class="white" type="submit" id="save">Сохранить</button></div></fieldset></form></dialog>
+<script src="/admin.js"></script></body></html>
