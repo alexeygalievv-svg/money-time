@@ -2,11 +2,20 @@ const $=id=>document.getElementById(id)
 const f=$('form').elements, dialog=$('editor')
 let items=[],version=0,editing,pictures=[],busy=false
 const escapeHTML=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const guest=location.pathname==='/editor'
+let key=''
+{
+ const fragment=location.hash.slice(1)
+ if(fragment)history.replaceState(null,'',location.pathname)
+ key=fragment||sessionStorage.getItem(guest?'mt-editor':'mt-owner')||''
+ if(/^[a-f0-9]{64}$/.test(key))sessionStorage.setItem(guest?'mt-editor':'mt-owner',key)
+ else key=''
+}
 async function api(url,method='GET',body){
- const res=await fetch(url,{method,headers:{'X-Catalog':'1','Content-Type':body instanceof Blob?'image/webp':'application/json'},body,cache:'no-store'})
- if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Обновите страницу и войдите в аккаунт владельца.')
+ const res=await fetch(url,{method,headers:{...(key?{[guest?'X-Editor-Key':'X-Owner-Key']:key}:{}),'X-Catalog':'1','Content-Type':body instanceof Blob?body.type:'application/json'},body,cache:'no-store'})
+ if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Не удалось загрузить каталог. Откройте ссылку ещё раз.')
  const result=await res.json()
- if(!res.ok)throw Error(result.error||'Не удалось сохранить')
+ if(!res.ok)throw Object.assign(Error(result.error||'Не удалось сохранить'),{status:res.status})
  return result
 }
 function draw(){
@@ -60,19 +69,27 @@ $('upload').onchange=()=>{
  task('Подготовка…',async()=>{
  if(files.length+pictures.length>8)throw Error('Можно добавить до восьми фотографий.')
  for(const file of files){
- if(file.size>20*1024*1024||!/^image\/(jpeg|webp|png|avif)$/.test(file.type))throw Error('Выберите JPG, PNG, AVIF или WebP до 20 МБ.')
- const image=await createImageBitmap(file).catch(()=>{throw Error('Не удалось открыть фото. Попробуйте JPEG.')})
- const ratio=Math.min(1,2000/Math.max(image.width,image.height))
- const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*ratio));canvas.height=Math.max(1,Math.round(image.height*ratio))
- canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);image.close()
- const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.9))
- if(!blob||blob.type!=='image/webp'||blob.size>5000000)throw Error('Попробуйте фото меньшего размера или другой браузер.')
+ const blob=await preparePhoto(file)
  pictures.push({blob,src:URL.createObjectURL(blob)});preview()
  }
  })
 }
 async function commit(next,message){
- const data=await api('/api/admin','PUT',JSON.stringify({version,items:next}))
+ const save=(v,rows)=>api('/api/admin','PUT',JSON.stringify({version:v,items:rows}))
+ let data
+ try{data=await save(version,next)}
+ catch(e){
+   if(e.status!==409)throw e
+   const latest=await api('/api/admin')
+   const changed=editing?next.find(m=>m.id===editing.id):next[0]
+   const current=latest.items.find(m=>m.id===editing?.id)
+   if(editing&&JSON.stringify(current)!==JSON.stringify(editing))throw Error('Эту модель уже изменили. Откройте актуальную версию в другой вкладке и сверьте изменения.')
+   const banner=rows=>rows.find(m=>m.featured)?.id
+   if(changed?.featured&&banner(latest.items)!==banner(items))throw Error('В другой вкладке изменили баннер. Обновите страницу для проверки.')
+   let merged=latest.items.filter(m=>m.id!==editing?.id||changed).map(m=>m.id===editing?.id?changed:changed?.featured?{...m,featured:false}:m)
+   if(!editing)merged.unshift(changed)
+   data=await save(latest.version,merged)
+ }
  items=data.items;version=data.version
  dialog.close();$('search').value='';$('notice').textContent=message;draw()
 }
@@ -95,4 +112,22 @@ $('form').onsubmit=e=>{
  await commit(next,'Изменения сохранены')
  })
 }
-api('/api/admin').then(data=>{items=data.items;version=data.version;$('notice').textContent='';$('add').disabled=false;draw()}).catch(e=>$('notice').textContent=e.message)
+api('/api/admin').then(data=>{$('access').hidden=guest||!data.owner;items=data.items;version=data.version;$('notice').textContent='';$('add').disabled=false;draw()}).catch(e=>$('notice').textContent=e.message)
+async function changeAccess(revoke){
+ if(revoke&&!confirm('Отключить текущую ссылку? У друга пропадёт доступ, даже если он уже открыл каталог.'))return
+ $('generate').disabled=$('revoke').disabled=true
+ $('linkStatus').textContent=''
+ try{
+ const result=await api('/api/editor-link',revoke?'DELETE':'POST')
+ $('shareBox').hidden=revoke
+ $('shareUrl').value=revoke?'':location.origin+'/editor#'+result.key
+ if(revoke)$('linkStatus').textContent='Доступ отозван. При следующем запросе будет создана новая ссылка.'
+ }catch(e){$('linkStatus').textContent=e.message}
+ finally{$('generate').disabled=$('revoke').disabled=false}
+}
+$('generate').onclick=()=>changeAccess(false)
+$('revoke').onclick=()=>changeAccess(true)
+$('copyLink').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('shareUrl').value);$('linkStatus').textContent='Ссылка скопирована'}
+ catch{$('shareUrl').select();$('linkStatus').textContent='Скопируйте выделенную ссылку вручную.'}
+}
